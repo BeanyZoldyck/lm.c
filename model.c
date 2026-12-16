@@ -1,6 +1,7 @@
-#include "stdio.h"
+#include <stdio.h>
 #include "time.h"
 #include "stdlib.h"
+#include <math.h>
 
 int topology[] = {2, 2, 5, 1};
 int depth = 4; //length of topology
@@ -84,7 +85,7 @@ void forwardProp(int* topology, int depth, float* input)
 		}
 	}
 }
-void backProp(float target[], float inputs[][inputDim], int batchSize) {
+void backProp(float* targets, float** inputs, int eta) {
      
  }
 float* predict(float* input)
@@ -101,6 +102,9 @@ float* predict(float* input)
 // 	float eta = .005;
 // 	//float alpha =  .2;
 
+float MSE(float output, float target){
+  return (float)pow(target-output, 2);
+}
 void printModel(){
   printf("weights: \n");
   printArr(totalW, weights);
@@ -133,7 +137,7 @@ int main()
   float *output = predict(input);
   printf("Result: \n");
   printArr(totalN, neurons);
-  printf("Output: \n");
+  printf("Output (%f error): \n", MSE(output[0], 1));
   printArr(topology[depth-1],output);
   free(input);
   free(output);
