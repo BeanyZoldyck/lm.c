@@ -134,7 +134,7 @@ void printModel(){
 void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //aplll
   int inputDim = topology[0];
   int outputDim = topology[depth-1];
-  int neuronIndex = outputDim;
+  int neuronIndex = 0;
   int weightIndex = totalW-1;
   int nextLayerIndex = 0;
   for (int n=0;n<batchSize;n++) {
@@ -142,22 +142,26 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
     float* dW = malloc(sizeof(float)*(totalW));
     float* dB = malloc(sizeof(float)*(totalB));
     float* d = malloc(sizeof(float)*(totalB));
+    neuronIndex = 0;
+    weightIndex = totalW-1;
+    nextLayerIndex = 0;
     zero(totalB, d);
     float tempD[outputDim]; // delta for last layer of neurons
     zero(outputDim, tempD);
     for (int i = depth-1;i>0;i--) {
       for (int j = 0;j < topology[i];j++) {
+        if (i == depth-2 && j == 0) for (int k = outputDim;k-->0;) {d[k] += tempD[k];}
         for (int k=0;k<topology[i+1==depth?depth-1:i+1];k++) {
           if (i == depth-1){// at output layer, compute cost based delta
             tempD[k] += dMSE(outputs[k], targets[n*outputDim+k])*dReLU(outputs[k]);
             continue;
           } 
-          d[neuronIndex] += d[k+nextLayerIndex]*weights[weightIndex--]*dReLU(neurons[totalB-neuronIndex-1]);
+          d[neuronIndex] += d[k+nextLayerIndex]*weights[weightIndex-k*topology[i]-j]*dReLU(neurons[totalB+inputDim-neuronIndex-1]);
         }
-        if (i == depth-2 && j == 0) for (int k = outputDim;k-->0;) {d[k] += tempD[k];}
-        nextLayerIndex += topology[i+1==depth?depth-1:i+1];
         neuronIndex++;
       }
+      nextLayerIndex += i==depth-1 ? 0:topology[i+1];
+      weightIndex -= i==depth-1 ? 0:topology[i+1]*topology[i];
     }
     printf("topology: \n");
     printArri(depth, topology);
