@@ -25,6 +25,14 @@ float rando() { return 2*((float)rand()/RAND_MAX)-1; } //[0,1]
 
 float ReLU(float x) {return x>0.0 ? x:0.0;}
 float dReLU(float x) {return x>0.0 ? 1.0:0.0;}
+void printArri(int n, int* arr)
+{
+	for (int i = 0; i < n; i++)
+	{
+    printf("%d ", arr[i]);
+	}
+  printf("\n");
+}
 void printArr(int n, float* arr)
 {
 	for (int i = 0; i < n; i++)
@@ -42,7 +50,7 @@ void add(int len, float* a, float* b, float* c){
 void zero(int len, float* arr) {for (int i = 0; i<len; i++) arr[i] = 0;}
 void setZero() 
 {
-  for (int i = 0; i < totalB; i++){
+  for (int i = 0; i < totalB+topology[0]; i++){
     neurons[i] = 0.0;
   }
 }
@@ -55,7 +63,7 @@ int initialize(int* topology, int depth, float** weights, float** biases, float*
   setZero();
 }
 int randomize(int* topology, int depth){
-  srand(9);
+  srand(14);
   for (int i = 0 ; i < totalW ; i++){
     weights[i] = rando();
   }
@@ -72,21 +80,19 @@ void forwardProp(int* topology, int depth, float* input)
 	{
 		neurons[i] = input[i]; //setting input layer activations
 	}
-  int neuronIndex = inputDim-1; //curent neuron calcing
+  int neuronIndex = inputDim; //curent neuron calcing
   int weightIndex = 0;
   int prevLayerIndex = 0;
 	for (int i = 1; i < depth; i++)
 	{
-		for (int j = 0; j < topology[i]; j++)
+		for (int j = 0; j < topology[i]; j++, neuronIndex++)
 		{
       for (int k = 0; k < topology[i-1]; k++){
-        neurons[neuronIndex+j] += weights[weightIndex++]*neurons[prevLayerIndex++];
+        neurons[neuronIndex] += weights[weightIndex++]*neurons[prevLayerIndex+k];
       }
-      neurons[neuronIndex+j] += biases[neuronIndex+j-inputDim];
-      neurons[neuronIndex+j] = ReLU(neurons[neuronIndex+j]);
-      neuronIndex++;
-      prevLayerIndex = 0;
+      neurons[neuronIndex] = ReLU(neurons[neuronIndex]+biases[neuronIndex-inputDim]);
 		}
+    prevLayerIndex += topology[i-1];
 	}
 }
 float* predict(float* input)
@@ -117,6 +123,14 @@ float* dcost(int outputDim, float* output, float* target, float* c){
     c[i] = dMSE(output[i], target[i]);
   }
 }
+void printModel(){
+  printf("\n\nweights: \n");
+  printArr(totalW, weights);
+  printf("biases: \n");
+  printArr(totalB, biases);
+  printf("neurons: \n");
+  printArr(totalN, neurons);
+}	
 void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //aplll
   int inputDim = topology[0];
   int outputDim = topology[depth-1];
@@ -125,8 +139,6 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
   int nextLayerIndex = 0;
   for (int n=0;n<batchSize;n++) {
     float* outputs = predict(&inputs[n*inputDim]);
-    printf("outputs:\n");
-    printArr(outputDim, outputs);
     float* dW = malloc(sizeof(float)*(totalW));
     float* dB = malloc(sizeof(float)*(totalB));
     float* d = malloc(sizeof(float)*(totalB));
@@ -147,6 +159,8 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
         neuronIndex++;
       }
     }
+    printf("topology: \n");
+    printArri(depth, topology);
     printModel();
     printf("d:\n");
     printArr(totalB, d);
@@ -161,14 +175,6 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
 // 	float eta = .005;
 // 	//float alpha =  .2;
 
-void printModel(){
-  printf("weights: \n");
-  printArr(totalW, weights);
-  printf("biases: \n");
-  printArr(totalB, biases);
-  printf("neurons: \n");
-  printArr(totalN, neurons);
-}	
 
 int main()
 {
@@ -179,15 +185,15 @@ int main()
     input[i] = rando();
   }
 	float target[batchSize];
-	float X[8] = {0.0,1.0,0.0,1.0,1.0,0.0,1.0,1.0};
+	float X[8] = {0.0,0.0,0.0,1.0,1.0,0.0,1.0,1.0};
 	float XOR[4] = {0.0,1.0,1.0,0.0};
   totalN = totalB + topology[0];
   initialize(topology, depth, &weights, &biases, &neurons);
   totalN = totalB + topology[0];
-  printf("W: %d, B: %d\n", totalW, totalB);
+  printf("\n");
   randomize(topology, depth);
-  printArr(totalW, weights);
-  printArr(totalB, biases);
+  // printArr(totalW, weights);
+  // printArr(totalB, biases);
   // printModel();
   float bits[] = {0.0, 1.0};
   forwardProp(topology, depth, bits);
