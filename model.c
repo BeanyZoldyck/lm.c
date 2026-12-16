@@ -1,10 +1,6 @@
 #include "stdio.h"
 #include "time.h"
 #include "stdlib.h"
-const int inputDim = 65;
-const int h1Dim = 100;
-const int h2Dim = 32;
-const int outputDim = 1;
 
 int topology[] = {2, 2, 5, 1};
 int depth = 4; //length of topology
@@ -95,24 +91,12 @@ float* predict(float* input)
 {
   int outputDim = topology[depth-1];
   float* output = malloc(sizeof(float)*outputDim);
-  forwardProp(input);
+  forwardProp(topology, depth, input);
   for (int i = 0;i<outputDim;i++) {
     output[i] = neurons[totalB+topology[0]-i-1];
   }
-	// forwardProp(inp);
 	return output;
 }
-//
-//
-// 	int inputLayer[inputDim];
-// 	float h1weights[inputDim][h1Dim]; //matrix representing weights between input and HL1
-//     float h1biases[h1Dim]; //array representing biases of HL1
-//     float h2weights[h1Dim][h2Dim]; //matrix representing weights between HL2 and HL1
-//     float h2biases[h2Dim];//array representing biases ofHL1
-//     float outweights[h2Dim][outputDim];//matrix representing weights between HL2 and output
-//     float outbiases[outputDim]; //array representing biases between input and HL1
-//     float h1neurons[h1Dim]; //array representing HL1 activations
-//     float h2neurons[h2Dim]; //array representing HL 2 activations
 // 	float trainingExs = 0;
 // 	float eta = .005;
 // 	//float alpha =  .2;
@@ -128,10 +112,12 @@ void printModel(){
 
 int main()
 {
-  float output[topology[depth-1]];
 	int EPOCHS = 100;
 	const int batchSize = 15;
-	float input[batchSize][topology[0]];
+	float* input = malloc(sizeof(float)*topology[0]);
+  for (int i = 0;i<topology[0];i++) {
+    input[i] = rando();
+  }
 	float target[batchSize];
 	float XOR[12] = {0.0,0.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.0};
   totalN = totalB + topology[0];
@@ -141,23 +127,19 @@ int main()
   printArr(totalW, weights);
   printArr(totalB, biases);
   randomize(topology, depth);
-  printModel();
+  // printModel();
   float bits[] = {0.0, 1.0};
   forwardProp(topology, depth, bits);
+  float *output = predict(input);
   printf("Result: \n");
   printArr(totalN, neurons);
-	//cout << stockbear.predict(input) << endl;
-	// float errorE = 10;
-	// 	for (int i = 0; i<EPOCHS; i++)
-	// 	{	
-	// 		loadIO(batchSize, input, target);
-	// 		//cout<< input[0] <<input[1]<<target[0]<<endl;
-	// 		//stockbear.forwardProp(input);
-	// 		stockbear.backProp(target, input, batchSize);
-	// 		cout << "Epoch " << i+1 << "'s error: " << stockbear.error << endl;
-	// 		//cout<<"epoch " << i<< " ";
-	// 	}
-	//cout << endl << stockbear.error << endl;
+  printf("Output: \n");
+  printArr(topology[depth-1],output);
+  free(input);
+  free(output);
+  free(weights);
+  free(biases);
+  free(neurons);
 
 	return 0;
 }
