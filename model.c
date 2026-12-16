@@ -101,7 +101,7 @@ float* predict(float* input)
 	return output;
 }
 float dMSE(float output, float target){
-  return 2*abs(target-output);
+  return 2*(output-target);
 }
 float MSE(float output, float target){
   return (float)pow(target-output, 2);
@@ -126,6 +126,8 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
   int nextLayerIndex = 0;
   for (int n=0;n<batchSize;n++) {
     float* outputs = predict(&inputs[n*inputDim]);
+    printf("outputs:\n");
+    printArr(outputDim, outputs);
     float* dW = malloc(sizeof(float)*(totalW));
     float* dB = malloc(sizeof(float)*(totalB));
     float* d = malloc(sizeof(float)*(totalB+inputDim));
@@ -135,7 +137,7 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
       for (int j = 0;j < topology[i];j++) {
         for (int k=0;k<topology[i+1==depth?depth-1:i];k++) {
           if (i == depth-1){// at output layer, compute cost based delta
-            tempD[0]= dMSE(outputs[n*outputDim], targets[n*outputDim]);
+            tempD[0] += dMSE(outputs[k], targets[n*outputDim+k]);
           } 
         }
       }
@@ -170,25 +172,25 @@ int main()
     input[i] = rando();
   }
 	float target[batchSize];
-	float X[8] = {0.0,0.0,0.0,1.0,1.0,0.0,1.0,1.0};
+	float X[8] = {0.0,1.0,0.0,1.0,1.0,0.0,1.0,1.0};
 	float XOR[4] = {0.0,1.0,1.0,0.0};
   totalN = totalB + topology[0];
   initialize(topology, depth, &weights, &biases, &neurons);
   totalN = totalB + topology[0];
   printf("W: %d, B: %d\n", totalW, totalB);
+  randomize(topology, depth);
   printArr(totalW, weights);
   printArr(totalB, biases);
-  randomize(topology, depth);
   // printModel();
   float bits[] = {0.0, 1.0};
   forwardProp(topology, depth, bits);
   float *output = predict(input);
   printf("Result: \n");
   printArr(totalN, neurons);
-  printf("Output (%f error): \n", MSE(output[0], 1));
-  printArr(topology[depth-1],output);
+  // printf("Output (%f error): \n", MSE(output[0], 1));
+  // printArr(topology[depth-1],output);
   printf("Cost (%f error): \n", MSE(output[0], 1));
-  backPropSGD(4, XOR, X, 0.01);
+  backPropSGD(2, XOR, X, 0.01);
   free(input);
   free(output);
   free(weights);
