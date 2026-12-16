@@ -5,8 +5,6 @@
 
 int topology[] = {2, 2, 5, 1};
 int depth = 4; //length of topology
-int outputDim = topology[depth-1];
-int inputDim = topology[0];
 float* weights;
 float* biases;
 float* neurons;
@@ -35,6 +33,7 @@ void printArr(int n, float* arr)
 	}
   printf("\n");
 }
+
 void add(int len, float* a, float* b, float* c){
   for (int i=0;i<len;i++) {
     c[i] = a[i]+b[i];
@@ -63,11 +62,11 @@ int randomize(int* topology, int depth){
     biases[i] = rando();
   }
 }
-
 void forwardProp(int* topology, int depth, float* input)
 {
   setZero();
   // set input layer
+  int inputDim = topology[0];
 	for (int i = 0; i < inputDim; i++)
 	{
 		neurons[i] = input[i]; //setting input layer activations
@@ -95,12 +94,16 @@ void backPropSGD(float** targets, float** inputs, int eta) { //aplll
   float* dW = malloc(sizeof(float)*(totalW));
   float* dB = malloc(sizeof(float)*(totalB));
   float* d = malloc(sizeof(float)*(totalB));
-  int neuronIndex = inputDim-1; //curent neuron calcing
+  int inputDim = topology[0];
+  int outputDim = topology[depth-1];
+  int neuronIndex = totalN-1;
   int weightIndex = totalW-1;
   int nextLayerIndex = 0;
   for (int i = depth-1;i>0;i--) {
     for (int j = 0;j < topology[i];j++) {
-
+      for (int k=0;k<topology[i+1];k++) {
+        
+      }
     }
   }
   free(d);
@@ -109,6 +112,7 @@ void backPropSGD(float** targets, float** inputs, int eta) { //aplll
  }
 float* predict(float* input)
 {
+  int outputDim = topology[depth-1];
   float* output = malloc(sizeof(float)*outputDim);
   forwardProp(topology, depth, input);
   for (int i = 0;i<outputDim;i++) {
@@ -126,9 +130,18 @@ float dMSE(float output, float target){
 float MSE(float output, float target){
   return (float)pow(target-output, 2);
 }
-float cost(){};
-float dcost(){};
-
+float* cost(int outputDim, float* output, float* target){
+  float* c = malloc(sizeof(float)*outputDim);
+  for (int i=0;i<outputDim;i++) {
+    c[i] = MSE(output[i], target[i]);
+  }
+}
+float* dcost(int outputDim, float* output, float* target){
+  float* c = malloc(sizeof(float)*outputDim);
+  for (int i=0;i<outputDim;i++) {
+    c[i] = dMSE(output[i], target[i]);
+  }
+}
 void printModel(){
   printf("weights: \n");
   printArr(totalW, weights);
