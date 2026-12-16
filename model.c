@@ -6,7 +6,7 @@ const int h1Dim = 100;
 const int h2Dim = 32;
 const int outputDim = 1;
 
-int topology[] = {2, 3, 2, 1};
+int topology[] = {9, 3, 5, 1};
 int depth = 4; //length of topology
 float* weights;
 float* biases;
@@ -67,23 +67,26 @@ void forwardProp(int* topology, int depth, float* input)
   int inputDim = topology[0];
 	for (int i = 0; i < inputDim; i++)
 	{
-		neurons[i] = input[i];
+		neurons[i] = input[i]; //setting input layer activations
 	}
-  int neuronCount = inputDim;
-  int weightCount = 0;
+  int neuronIndex = inputDim-1; //curent neuron calcing
+  int weightIndex = 0;
+  int prevLayerIndex = 0;
 	for (int i = 1; i < depth; i++)
 	{
 		for (int j = 0; j < topology[i]; j++)
 		{
-      for (int k = neuronCount-topology[i-1]; k < neuronCount;k++){
-        neurons[neuronCount+j] += neurons[k] * weights[k+topology[i-1]*j];
+      for (int k = 0; k < topology[i-1]; k++){
+        neurons[neuronIndex+j] += weights[weightIndex]*neurons[prevLayerIndex];
+        weightIndex++;
+        prevLayerIndex++;
       }
-      neurons[neuronCount+j] += biases[neuronCount+j-inputDim];
-      neurons[neuronCount+j] = ReLU(neurons[neuronCount+j]);
+      neurons[neuronIndex+j] += biases[neuronIndex+j-inputDim];
+      neurons[neuronIndex+j] = ReLU(neurons[neuronIndex+j]);
+      neuronIndex++;
+      prevLayerIndex = 0;
 		}
-    neuronCount += topology[i];
 	}
-
 }
 // 	void backProp(float target[], float inputs[][inputDim], int batchSize) {
 //     // Accumulate gradients over the mini-batch
