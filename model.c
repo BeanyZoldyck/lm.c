@@ -39,6 +39,7 @@ void add(int len, float* a, float* b, float* c){
     c[i] = a[i]+b[i];
   }
 }
+void zero(int len, float* arr) {for (int i = 0; i<len; i++) arr[i] = 0;}
 void setZero() 
 {
   for (int i = 0; i < totalB; i++){
@@ -79,9 +80,7 @@ void forwardProp(int* topology, int depth, float* input)
 		for (int j = 0; j < topology[i]; j++)
 		{
       for (int k = 0; k < topology[i-1]; k++){
-        neurons[neuronIndex+j] += weights[weightIndex]*neurons[prevLayerIndex];
-        weightIndex++;
-        prevLayerIndex++;
+        neurons[neuronIndex+j] += weights[weightIndex++]*neurons[prevLayerIndex++];
       }
       neurons[neuronIndex+j] += biases[neuronIndex+j-inputDim];
       neurons[neuronIndex+j] = ReLU(neurons[neuronIndex+j]);
@@ -121,7 +120,7 @@ float* dcost(int outputDim, float* output, float* target, float* c){
 void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //aplll
   int inputDim = topology[0];
   int outputDim = topology[depth-1];
-  int neuronIndex = totalN-1;
+  int neuronIndex = totalB-outputDim;
   int weightIndex = totalW-1;
   int nextLayerIndex = 0;
   for (int n=0;n<batchSize;n++) {
@@ -130,24 +129,28 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
     printArr(outputDim, outputs);
     float* dW = malloc(sizeof(float)*(totalW));
     float* dB = malloc(sizeof(float)*(totalB));
-    float* d = malloc(sizeof(float)*(totalB+inputDim));
-    float tempD[outputDim];
+    float* d = malloc(sizeof(float)*(totalB));
+    zero(totalB, d);
+    float tempD[outputDim]; // delta for last layer of neurons
     for (int i = outputDim;i-->0;) {tempD[i]=0;}
     for (int i = depth-1;i>0;i--) {
       for (int j = 0;j < topology[i];j++) {
-        for (int k=0;k<topology[i+1==depth?depth-1:i];k++) {
+        for (int k=0;k<topology[i+1==depth?depth-1:i+1];k++) {
           if (i == depth-1){// at output layer, compute cost based delta
-            tempD[0] += dMSE(outputs[k], targets[n*outputDim+k]);
+            tempD[k] += dMSE(outputs[k], targets[n*outputDim+k])*dReLU(outputs[k]);
+            continue;
           } 
         }
+        if (i == depth-2 && j == 0) for (int i = outputDim;i-->0;) {d[neuronIndex++] = tempD[i];}
       }
     }
-    printf("tempD:\n");
-    printArr(outputDim, tempD);
+    printf("d:\n");
+    printArr(totalB, d);
     free(outputs);
     free(d);
     free(dB);
     free(dW);
+    neuronIndex = totalB-outputDim;
   }
  }
 // 	float trainingExs = 0;
@@ -185,11 +188,11 @@ int main()
   float bits[] = {0.0, 1.0};
   forwardProp(topology, depth, bits);
   float *output = predict(input);
-  printf("Result: \n");
-  printArr(totalN, neurons);
+  // printf("Result: \n");
+  // printArr(totalN, neurons);
   // printf("Output (%f error): \n", MSE(output[0], 1));
   // printArr(topology[depth-1],output);
-  printf("Cost (%f error): \n", MSE(output[0], 1));
+  // printf("Cost (%f error): \n", MSE(output[0], 1));
   backPropSGD(2, XOR, X, 0.01);
   free(input);
   free(output);
