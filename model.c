@@ -118,26 +118,31 @@ float* dcost(int outputDim, float* output, float* target, float* c){
     c[i] = dMSE(output[i], target[i]);
   }
 }
-void backPropSGD(int len, float* targets, float* inputs, int eta) { //aplll
+void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //aplll
   int inputDim = topology[0];
   int outputDim = topology[depth-1];
   int neuronIndex = totalN-1;
   int weightIndex = totalW-1;
   int nextLayerIndex = 0;
-  for (int n=0;n<len;n++) {
+  for (int n=0;n<batchSize;n++) {
     float* outputs = predict(&inputs[n*inputDim]);
     float* dW = malloc(sizeof(float)*(totalW));
     float* dB = malloc(sizeof(float)*(totalB));
     float* d = malloc(sizeof(float)*(totalB+inputDim));
+    float tempD[outputDim];
+    for (int i = outputDim;i-->0;) {tempD[i]=0;}
     for (int i = depth-1;i>0;i--) {
       for (int j = 0;j < topology[i];j++) {
         for (int k=0;k<topology[i+1==depth?depth-1:i];k++) {
-          if (k == depth-1){// at output layer, compute cost based delta
-            dcost(outputDim, targets, outputs, d);
+          if (i == depth-1){// at output layer, compute cost based delta
+            tempD[0]= dMSE(outputs[n*outputDim], targets[n*outputDim]);
           } 
         }
       }
     }
+    printf("tempD:\n");
+    printArr(outputDim, tempD);
+    free(outputs);
     free(d);
     free(dB);
     free(dW);
@@ -165,7 +170,8 @@ int main()
     input[i] = rando();
   }
 	float target[batchSize];
-	float XOR[12] = {0.0,0.0,0.0,0.0,1.0,1.0,1.0,0.0,1.0,1.0,1.0,0.0};
+	float X[8] = {0.0,0.0,0.0,1.0,1.0,0.0,1.0,1.0};
+	float XOR[4] = {0.0,1.0,1.0,0.0};
   totalN = totalB + topology[0];
   initialize(topology, depth, &weights, &biases, &neurons);
   totalN = totalB + topology[0];
@@ -181,6 +187,8 @@ int main()
   printArr(totalN, neurons);
   printf("Output (%f error): \n", MSE(output[0], 1));
   printArr(topology[depth-1],output);
+  printf("Cost (%f error): \n", MSE(output[0], 1));
+  backPropSGD(4, XOR, X, 0.01);
   free(input);
   free(output);
   free(weights);
