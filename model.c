@@ -6,7 +6,7 @@ const int h1Dim = 100;
 const int h2Dim = 32;
 const int outputDim = 1;
 
-int topology[] = {9, 3, 5, 1};
+int topology[] = {2, 2, 5, 1};
 int depth = 4; //length of topology
 float* weights;
 float* biases;
@@ -88,65 +88,20 @@ void forwardProp(int* topology, int depth, float* input)
 		}
 	}
 }
-// 	void backProp(float target[], float inputs[][inputDim], int batchSize) {
-//     // Accumulate gradients over the mini-batch
-//     float outputGradients[outputDim] = {0.0};
-//
-//     for (int batchIndex = 0; batchIndex < batchSize; ++batchIndex) {
-//         forwardProp(inputs[batchIndex]);
-//
-//         // Calculate output layer gradients for each sample in the mini-batch
-//         for (int i = 0; i < outputDim; ++i) {
-//             outputGradients[i] += output[i] - target[batchIndex];
-//         }
-//     }
-// 	error = outputGradients[0]/batchSize;
-//
-//     // Update output layer weights and biases
-//     for (int i = 0; i < h2Dim; ++i) {
-//         for (int j = 0; j < outputDim; ++j) {
-//             outweights[i][j] -= eta * (outputGradients[j] / batchSize) * h2neurons[i];
-//         }
-//         outbiases[i] -= eta * outputGradients[i] / batchSize;
-//     }
-//
-//     // ... Similar updates for hidden layer 2 and hidden layer 1
-//
-//     // Calculate hidden layer 2 gradients
-//     float h2Gradients[h2Dim] = {0.0};
-//     for (int i = 0; i < h2Dim; ++i) {
-//         for (int j = 0; j < outputDim; ++j) {
-//             h2Gradients[i] += outputGradients[j] * outweights[i][j];
-//         }
-//         h2Gradients[i] *= dReLU(h2neurons[i]);
-//     }
-//
-//     // ... Similar updates for hidden layer 1
-//
-//     // Calculate hidden layer 1 gradients
-//     float h1Gradients[h1Dim] = {0.0};
-//     for (int i = 0; i < h1Dim; ++i) {
-//         for (int j = 0; j < h2Dim; ++j) {
-//             h1Gradients[i] += h2Gradients[j] * h2weights[i][j];
-//         }
-//         h1Gradients[i] *= dReLU(h1neurons[i]);
-//     }
-//
-//     // ... Similar updates for input layer
-//
-//     // Update input layer weights and biases
-//     for (int i = 0; i < inputDim; ++i) {
-//         for (int j = 0; j < h1Dim; ++j) {
-//             h1weights[i][j] -= eta * (h1Gradients[j] / batchSize) * inputLayer[i];
-//         }
-//         h1biases[i] -= eta * h1Gradients[i] / batchSize;
-//     }
-// }
-// 	float predict(float inp[inputDim])
-// 	{
-// 		StockBear::forwardProp(inp);
-// 		return output[0];
-// 	}
+void backProp(float target[], float inputs[][inputDim], int batchSize) {
+     
+ }
+float* predict(float* input)
+{
+  int outputDim = topology[depth-1];
+  float* output = malloc(sizeof(float)*outputDim);
+  forwardProp(input);
+  for (int i = 0;i<outputDim;i++) {
+    output[i] = neurons[totalB+topology[0]-i-1];
+  }
+	// forwardProp(inp);
+	return output;
+}
 //
 //
 // 	int inputLayer[inputDim];
