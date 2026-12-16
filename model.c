@@ -55,7 +55,7 @@ int initialize(int* topology, int depth, float** weights, float** biases, float*
   setZero();
 }
 int randomize(int* topology, int depth){
-  srand(time(0));
+  srand(9);
   for (int i = 0 ; i < totalW ; i++){
     weights[i] = rando();
   }
@@ -140,13 +140,14 @@ void backPropSGD(int batchSize, float* targets, float* inputs, float eta) { //ap
             tempD[k] += dMSE(outputs[k], targets[n*outputDim+k])*dReLU(outputs[k]);
             continue;
           } 
-          d[neuronIndex] += d[nextLayerIndex++]*weights[weightIndex--]*dReLU(neurons[neuronIndex]);
+          d[neuronIndex] += d[k+nextLayerIndex]*weights[weightIndex--]*dReLU(neurons[totalB-neuronIndex-1]);
         }
         if (i == depth-2 && j == 0) for (int k = outputDim;k-->0;) {d[k] += tempD[k];}
-        // nextLayerIndex += topology[j];
+        nextLayerIndex += topology[i+1==depth?depth-1:i+1];
         neuronIndex++;
       }
     }
+    printModel();
     printf("d:\n");
     printArr(totalB, d);
     free(outputs);
