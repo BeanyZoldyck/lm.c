@@ -90,26 +90,6 @@ void forwardProp(int* topology, int depth, float* input)
 		}
 	}
 }
-void backPropSGD(float** targets, float** inputs, int eta) { //aplll
-  float* dW = malloc(sizeof(float)*(totalW));
-  float* dB = malloc(sizeof(float)*(totalB));
-  float* d = malloc(sizeof(float)*(totalB));
-  int inputDim = topology[0];
-  int outputDim = topology[depth-1];
-  int neuronIndex = totalN-1;
-  int weightIndex = totalW-1;
-  int nextLayerIndex = 0;
-  for (int i = depth-1;i>0;i--) {
-    for (int j = 0;j < topology[i];j++) {
-      for (int k=0;k<topology[i+1];k++) {
-        
-      }
-    }
-  }
-  free(d);
-  free(dB);
-  free(dW);
- }
 float* predict(float* input)
 {
   int outputDim = topology[depth-1];
@@ -120,28 +100,53 @@ float* predict(float* input)
   }
 	return output;
 }
-// 	float trainingExs = 0;
-// 	float eta = .005;
-// 	//float alpha =  .2;
-
 float dMSE(float output, float target){
   return 2*abs(target-output);
 }
 float MSE(float output, float target){
   return (float)pow(target-output, 2);
 }
-float* cost(int outputDim, float* output, float* target){
-  float* c = malloc(sizeof(float)*outputDim);
+float* cost(int outputDim, float* output, float* target, float* c){
+  // float* c = malloc(sizeof(float)*outputDim);
   for (int i=0;i<outputDim;i++) {
     c[i] = MSE(output[i], target[i]);
   }
 }
-float* dcost(int outputDim, float* output, float* target){
-  float* c = malloc(sizeof(float)*outputDim);
+float* dcost(int outputDim, float* output, float* target, float* c){
+  // float* c = malloc(sizeof(float)*outputDim);
   for (int i=0;i<outputDim;i++) {
     c[i] = dMSE(output[i], target[i]);
   }
 }
+void backPropSGD(int len, float* targets, float* inputs, int eta) { //aplll
+  int inputDim = topology[0];
+  int outputDim = topology[depth-1];
+  int neuronIndex = totalN-1;
+  int weightIndex = totalW-1;
+  int nextLayerIndex = 0;
+  for (int n=0;n<len;n++) {
+    float* outputs = predict(&inputs[n*inputDim]);
+    float* dW = malloc(sizeof(float)*(totalW));
+    float* dB = malloc(sizeof(float)*(totalB));
+    float* d = malloc(sizeof(float)*(totalB+inputDim));
+    for (int i = depth-1;i>0;i--) {
+      for (int j = 0;j < topology[i];j++) {
+        for (int k=0;k<topology[i+1==depth?depth-1:i];k++) {
+          if (k == depth-1){// at output layer, compute cost based delta
+            dcost(outputDim, targets, outputs, d);
+          } 
+        }
+      }
+    }
+    free(d);
+    free(dB);
+    free(dW);
+  }
+ }
+// 	float trainingExs = 0;
+// 	float eta = .005;
+// 	//float alpha =  .2;
+
 void printModel(){
   printf("weights: \n");
   printArr(totalW, weights);
